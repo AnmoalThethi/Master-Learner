@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Learner Career Builder</title>
+    
+    <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- All styles are in-line -->
+    <style>
+        /* --- New Color Palette --- */
+        :root {
+            --tech-color: #F29F05;    /* Orange/Yellow */
+            --human-color: #03A688;   /* Bright Teal */
+            --bg-light: #f8f9fa;      /* Off-white for main body */
+            --bg-light-accent: #C2F2CE; /* Pale Mint */
+            --bg-dark: #014040;      /* Dark Blue/Teal */
+            --fail-color: #DC0303;    /* Bright Red */
+            
+            --border-color: rgba(1, 64, 64, 0.2);
+            --shadow-light: 0 2px 4px rgba(1, 64, 64, 0.05);
+            --shadow-dark: 0 4px 8px rgba(1, 64, 64, 0.1);
+            
+            --fail-bg: rgba(220, 3, 3, 0.1);
+            --success-color: var(--human-color);
+            --success-bg: rgba(3, 166, 136, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-light);
+            color: var(--bg-dark);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* --- Icon Helper --- */
+        .icon {
+            margin-right: 15px; /* Increased from 10px */
+            width: 20px; /* Allocate space for icon */
+            text-align: center;
+        }
+
+        /* --- Modal Screens (Intro / Next Steps) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(194, 242, 206, 0.95); /* Pale Mint bg */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-dark);
+            max-width: 700px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .modal-content h1 {
+            text-align: center;
+            color: var(--bg-dark);
+            margin-top: 0;
+        }
+        
+        .modal-content p {
+            font-size: 1.1em;
+            color: #495057;
+        }
+
+        .modal-content ul {
+            font-size: 1.05em;
+            padding-left: 20px;
+            list-style: none;
+        }
+        
+        .modal-content li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .modal-content li .icon {
+            margin-top: 5px; /* Align icon with first line of text */
+            color: var(--human-color);
+        }
+
+        .modal-content a {
+            color: var(--human-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .modal-content a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-content p a .icon {
+            margin-right: 5px;
+            width: auto; /* Override default icon width */
+            color: var(--human-color);
+        }
+
+        .modal-button {
+            display: flex; /* Use flex for icon alignment */
+            justify-content: center;
+            align-items: center;
+            width: 250px;
+            margin: 30px auto 0;
+            padding: 14px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            background-color: var(--bg-dark);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .modal-button:hover {
+            background-color: #025959; /* Slightly lighter teal */
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-dark);
+        }
+
+        /* --- Footer Credit --- */
+        .credit-footer {
+            text-align: center;
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 40px;
+        }
+        .credit-footer p {
+            font-size: 1em; /* Override default p */
+            color: #6c757d;
+        }
+        .credit-footer a {
+            color: var(--human-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .credit-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- Main Container (Game) --- */
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-dark);
+            display: none; /* Hidden by default */
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        h1 {
+            color: var(--bg-dark);
+            font-size: 2em; /* Responsive font size */
+        }
+        
+        h2 {
+            font-size: 1.5em;
+            color: #495057;
+        }
+
+        p {
+            font-size: 1.1em;
+            color: #6c757d;
+        }
+
+        /* --- Job Title --- */
+        #job-title-container {
+            background-color: var(--bg-light-accent);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        #job-title {
+            font-size: 1.6em;
+            font-weight: 600;
+            color: var(--bg-dark);
+            margin: 0;
+        }
+
+        /* --- Career Slots (Drop Zones) --- */
+        #career-slots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap; /* Allows stacking on mobile */
+        }
+
+        .slot {
+            width: 180px;
+            height: 80px;
+            border: 3px dashed var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-style: italic;
+            color: #6c757d;
+            font-size: 1.1em;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        /* State for when dragging over a slot */
+        .slot.over {
+            background-color: rgba(242, 159, 5, 0.1); /* Light tech color */
+            border-color: var(--tech-color);
+            transform: scale(1.05);
+        }
+
+        /* State for when a skill is dropped */
+        .slot.filled {
+            border-style: solid;
+            font-style: normal;
+            font-weight: 700;
+            color: #ffffff;
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* These will be overridden by JS-added classes, but good as fallback */
+        #slot1.filled { background-color: var(--tech-color); border-color: var(--tech-color); }
+        #slot2.filled { background-color: var(--human-color); border-color: var(--human-color); }
+
+        /* --- Skills Container (Drag Items) --- */
+        #skills-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; /* Stacks columns on mobile */
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .skill-column {
+            background-color: var(--bg-light-accent);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 45%;
+            min-width: 280px; /* Ensures columns are readable before stacking */
+            box-shadow: var(--shadow-light);
+        }
+        
+        .skill-column h3 {
+            margin-top: 0;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .skill-column h3 .icon {
+            margin-top: -2px; /* Fine-tune icon alignment */
+        }
+
+        #tech-column h3 { color: var(--tech-color); }
+        #human-column h3 { color: var(--human-color); }
+
+        .skill {
+            background-color: #ffffff;
+            border: 2px solid var(--border-color);
+            padding: 12px 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 1.1em;
+            font-weight: 500;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            display: flex; /* For icon alignment */
+            align-items: center;
+        }
+
+        .skill:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-dark);
+        }
+
+        /* Style skills by their type */
+        .skill[data-type="tech"] { border-left: 5px solid var(--tech-color); }
+        .skill[data-type="tech"] .icon { color: var(--tech-color); }
+        
+        .skill[data-type="human"] { border-left: 5px solid var(--human-color); }
+        .skill[data-type="human"] .icon { color: var(--human-color); }
+        
+        /* State for the skill being dragged */
+        .skill.dragging {
+            opacity: 0.4;
+            cursor: grabbing;
+            box-shadow: none;
+            transform: scale(0.95);
+        }
+
+        /* --- Feedback Message --- */
+        #feedback-message {
+            margin: 30px auto 0;
+            font-size: 1.15em;
+            font-weight: 600;
+            padding: 20px;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+            max-width: 700px;
+            border-width: 2px;
+            border-style: solid;
+            /* Changed from flex to block for button stacking */
+            display: block;
+            text-align: left; /* Align text left for readability */
+        }
+        
+        #feedback-message .icon {
+            font-size: 1.3em;
+            margin-top: -2px;
+            float: left; /* Float icon left */
+            margin-right: 15px;
+        }
+        
+        #feedback-message span {
+            display: block;
+            overflow: hidden; /* Clear the float */
+        }
+
+        /* Style for the new continue button inside feedback */
+        #feedback-message .modal-button {
+            margin: 20px auto 0; /* Center it */
+            width: 100%;
+            max-width: 250px; /* Match other modal buttons */
+        }
+        
+        /* NEW */
+        #feedback-message #try-again-button {
+            background-color: var(--fail-color);
+        }
+        #feedback-message #try-again-button:hover {
+            background-color: #a10202; /* Darker red */
+        }
+        
+        /* Ensure display: block is used when shown */
+        #feedback-message.success,
+        #feedback-message.fail {
+             display: block;
+        }
+
+        #feedback-message.success {
+            background-color: var(--success-bg);
+            color: var(--bg-dark); /* Dark text on light bg is more readable */
+            border-color: var(--success-color);
+        }
+        #feedback-message.success .icon {
+            color: var(--success-color);
+        }
+
+        #feedback-message.fail {
+            background-color: var(--fail-bg);
+            color: var(--fail-color);
+            border-color: var(--fail-color);
+        }
+         #feedback-message.fail .icon {
+            color: var(--fail-color);
+         }
+
+
+        /* --- Button Controls --- */
+        #button-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap; /* Allow buttons to stack on small screens */
+        }
+
+        /* --- Reset Button (and other buttons) --- */
+        #reset-button, #instructions-button {
+            padding: 14px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            background-color: var(--bg-dark);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex; /* For icon alignment */
+            align-items: center;
+            justify-content: center;
+            margin-top: 0; /* Reset individual margin */
+        }
+
+        #reset-button:hover, #instructions-button:hover {
+            background-color: #025959; /* Slightly lighter teal */
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-dark);
+        }
+        
+        /* Make instructions button a bit less prominent */
+        #instructions-button {
+            background-color: #6c757d; /* Grey */
+        }
+        #instructions-button:hover {
+            background-color: #5a6268;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .modal-content {
+                padding: 20px;
+                height: 95vh; /* Allow scrolling on small screens */
+                overflow-y: auto;
+            }
+            main {
+                padding: 15px;
+            }
+            
+            h1 { font-size: 1.8em; }
+            h2 { font-size: 1.3em; }
+            #job-title { font-size: 1.4em; }
+
+            /* Stack slots vertically */
+            #career-slots {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .slot {
+                width: 90%; /* Full width minus padding */
+                height: 70px;
+            }
+            
+            /* Stack skill columns vertically */
+            .skill-column {
+                width: 90%; /* Full width minus padding */
+                min-width: 0;
+            }
+            
+            #feedback-message {
+                text-align: center; /* Center text on mobile */
+            }
+            #feedback-message .icon {
+                float: none;
+                display: block;
+                margin: 0 auto 10px;
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Introduction Screen -->
+    <div id="intro-screen" class="modal-overlay">
+        <div class="modal-content">
+            <h1><i class="icon fa-solid fa-brain"></i>Welcome, Master Learner!</h1>
+            <p>You've watched the video with Michael Crow about becoming a <strong>"Master Learner"</strong>—someone who can adapt to anything by combining skills from different fields.</p>
+            <p>This game is a small experiment. Your task is to test the video's core concepts.</p>
+            
+            <h2>Your Task:</h2>
+            <ul>
+                <!-- UPDATED INSTRUCTIONS -->
+                <li><i class="icon fa-solid fa-brain"></i><span><strong>Reflect:</strong> First, think about what Michael Crow said. What do you *expect* will happen if you combine skills from the same category? What about from different ones?</span></li>
+                <li><i class="icon fa-solid fa-arrow-down-wide-short"></i><span><strong>Test (Part 1):</strong> Drag two skills from the <strong>same category</strong> (e.g., two "Technical" skills) into the slots. Read the feedback. Did it match your expectation?</span></li>
+                <li><i class="icon fa-solid fa-star"></i><span><strong>Test (Part 2):</strong> Now, try again by combining one skill from <strong>each category</strong>. Read this feedback. Was your expectation met or contradicted?</span></li>
+                <li><i class="icon fa-solid fa-comment-dots"></i><span><strong>Consider:</strong> Based on this experiment, what does that tell you about your ability to learn effectively from video content?</span></li>
+            </ul>
+
+            <button id="start-game-button" class="modal-button">
+                <i class="icon fa-solid fa-play"></i>
+                <span>Start Game</span>
+            </button>
+
+            <footer class="credit-footer">
+                <p>Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener">Anmoal Thethi</a></p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 2. Main Game Screen -->
+    <main id="game-container">
+        <h1><i class="icon fa-solid fa-rocket"></i>The "Master Learner" Career Builder</h1>
+        <p>Inspired by Michael Crow's philosophy, build a future-proof career by combining interdisciplinary skills.</p>
+
+        <!-- Job Title -- REMOVED -->
+
+        <!-- Drop Slots -->
+        <p>Drag <strong>any two skills</strong> into the slots below to build your role.</p>
+        <div id="career-slots">
+            <div class="slot" id="slot1" data-slot-type="tech"><i class="icon fa-solid fa-plus"></i>Drop Skill 1</div>
+            <div class="slot" id="slot2" data-slot-type="human"><i class="icon fa-solid fa-plus"></i>Drop Skill 2</div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-message">
+            <!-- Content injected by JS -->
+        </div>
+
+        <!-- Draggable Skills -->
+        <div id="skills-container">
+            <!-- Column 1: Analytical/Technical -->
+            <div class="skill-column" id="tech-column">
+                <h3><i class="icon fa-solid fa-microchip"></i>Analytical / Technical</h3>
+                <div class="skill" draggable="true" data-type="tech" data-skill="Physics"><i class="icon fa-solid fa-atom"></i><span>Physics</span></div>
+                <div class="skill" draggable="true" data-type="tech" data-skill="Coding"><i class="icon fa-solid fa-code"></i><span>Coding</span></div>
+                <div class="skill" draggable="true" data-type="tech" data-skill="Accounting"><i class="icon fa-solid fa-calculator"></i><span>Accounting</span></div>
+                <div class="skill" draggable="true" data-type="tech" data-skill="Supply Chain"><i class="icon fa-solid fa-truck-fast"></i><span>Supply Chain</span></div>
+                <div class="skill" draggable="true" data-type="tech" data-skill="Data Analytics"><i class="icon fa-solid fa-chart-pie"></i><span>Data Analytics</span></div>
+            </div>
+            
+            <!-- Column 2: Human-Centric/Creative -->
+            <div class="skill-column" id="human-column">
+                <h3><i class="icon fa-solid fa-palette"></i>Human-Centric / Creative</h3>
+                <div class="skill" draggable="true" data-type="human" data-skill="English"><i class="icon fa-solid fa-book-open"></i><span>English</span></div>
+                <div class="skill" draggable="true" data-type="human" data-skill="History"><i class="icon fa-solid fa-landmark"></i><span>History</span></div>
+                <!-- UPDATED Opera to Media -->
+                <div class="skill" draggable="true" data-type="human" data-skill="Media"><i class="icon fa-solid fa-photo-film"></i><span>Media</span></div>
+                <div class="skill" draggable="true" data-type="human" data-skill="Philosophy"><i class="icon fa-solid fa-brain"></i><span>Philosophy</span></div>
+                <div class="skill" draggable="true" data-type="human" data-skill="Design"><i class="icon fa-solid fa-pencil-ruler"></i><span>Design</span></div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div id="button-controls">
+            <button id="instructions-button">
+                <i class="icon fa-solid fa-circle-info"></i>
+                <span>Show Instructions</span>
+            </button>
+        </div>
+
+        <footer class="credit-footer">
+            <p>Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener">Anmoal Thethi</a></p>
+        </footer>
+    </main>
+
+    <!-- 3. Instructions Modal (New) -->
+    <div id="instructions-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h1><i class="icon fa-solid fa-circle-info"></i>How to Play</h1>
+            
+            <h2>Your Task:</h2>
+            <ul>
+                <!-- UPDATED INSTRUCTIONS (to match intro) -->
+                <li><i class="icon fa-solid fa-brain"></i><span><strong>Reflect:</strong> First, think about what Michael Crow said. What do you *expect* will happen if you combine skills from the same category? What about from different ones?</span></li>
+                <li><i class="icon fa-solid fa-arrow-down-wide-short"></i><span><strong>Test (Part 1):</strong> Drag two skills from the <strong>same category</strong> (e.g., two "Technical" skills) into the slots. Read the feedback. Did it match your expectation?</span></li>
+                <li><i class="icon fa-solid fa-star"></i><span><strong>Test (Part 2):</strong> Now, try again by combining one skill from <strong>each category</strong>. Read this feedback. Was your expectation met or contradicted?</span></li>
+                <li><i class="icon fa-solid fa-comment-dots"></i><span><strong>Consider:</strong> Based on this experiment, what does that tell you about your ability to learn effectively from video content?</span></li>
+            </ul>
+
+            <button id="close-instructions-button" class="modal-button">
+                <i class="icon fa-solid fa-xmark"></i>
+                <span>Close</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. Next Steps Screen (was 3) -->
+    <div id="next-steps-screen" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h1><i class="icon fa-solid fa-graduation-cap" style="color: var(--human-color);"></i>Congratulations!</h1>
+            <p id="congrats-message">You've successfully created a "Master Learner" combination!</p>
+            
+            <h2><i class="icon fa-solid fa-shoe-prints"></i>Next Steps: How to "Learn How to Learn"</h2>
+            <p>You can apply this concept in your daily life:</p>
+            <ul>
+                <li><i class="icon fa-solid fa-lightbulb"></i><span><strong>Explore Your Curiosity:</strong> Dedicate time each week to learning something completely outside your field. If you're a coder, read philosophy. If you're in finance, explore a design blog.</span></li>
+                <li><i class="icon fa-solid fa-link"></i><span><strong>Find Intersections:</strong> Actively look for connections. Ask yourself: "How can my core skill be improved by this new thing I'm learning?"</span></li>
+                <li><i class="icon fa-solid fa-chalkboard-user"></i><span><strong>Practice Explaining:</strong> Try to teach a complex idea from your field to someone in a totally different one. This forces you to find new ways to communicate and solidifies your own understanding.</span></li>
+            </ul>
+
+            <h2><i class="icon fa-solid fa-book"></i>High-Value Resources:</h2>
+            <ul>
+                <li><i class="icon fa-solid fa-star"></i><span><a href="https://www.coursera.org/learn/learning-how-to-learn" target="_blank" rel="noopener">"Learning How to Learn"</a>: A famous (and free) course on the science of effective learning.</span></li>
+                <li><i class="icon fa-solid fa-star"></i><span><a href="https://ccaps.umn.edu/story/role-interdisciplinary-studies-fostering-innovation" target="_blank" rel="noopener">The Role of Interdisciplinary Studies</a>: A great article from the University of Minnesota.</span></li>
+                <!-- UPDATED this list item -->
+                <li><i class="icon fa-solid fa-star"></i><span><a href="https://www.youtube.com/watch?v=N3EKt9mZ7RE" target="_blank" rel="noopener">Google DeepMind CEO on Adapting to the AI Era</a>: A video on how students and kids should adapt to AI.</span></li>
+            </ul>
+
+            <button id="play-again-button" class="modal-button">
+                <i class="icon fa-solid fa-arrows-rotate"></i>
+                <span>Play Again</span>
+            </button>
+
+            <footer class="credit-footer">
+                <p>Designed by <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" rel="noopener">Anmoal Thethi</a></p>
+            </footer>
+        </div>
+    </div>
+
+
+    <!-- All JavaScript is in-line -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA ---
+            // REMOVED jobTitles array
+            
+            // --- DOM ELEMENTS ---
+            const mainElement = document.getElementById('game-container');
+            const introScreen = document.getElementById('intro-screen');
+            const startGameButton = document.getElementById('start-game-button');
+            
+            // New modal elements
+            const instructionsModal = document.getElementById('instructions-modal');
+            const instructionsButton = document.getElementById('instructions-button');
+            const closeInstructionsButton = document.getElementById('close-instructions-button');
+            
+            const nextStepsScreen = document.getElementById('next-steps-screen');
+            const playAgainButton = document.getElementById('play-again-button');
+            const congratsMessage = document.getElementById('congrats-message');
+            
+            const skills = document.querySelectorAll('.skill');
+            const slots = document.querySelectorAll('.slot');
+            const feedbackMessage = document.getElementById('feedback-message');
+            <!-- REMOVED jobTitleElement -->
+            
+            let draggedItem = null; // To store the element being dragged
+            let slotState = { slot1: null, slot2: null }; // To store the skill data
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Initializes or resets the game board
+             */
+            function initializeGame() {
+                // 1. Pick a random job title - REMOVED
+
+                // 1. Clear slot state (was 2)
+                slotState = { slot1: null, slot2: null };
+
+                // 2. Reset slot UI (was 3)
+                slots.forEach(slot => {
+                    slot.classList.remove('filled');
+                    slot.classList.remove('filled-tech');
+                    slot.classList.remove('filled-human');
+                    if (slot.id === 'slot1') {
+                        slot.innerHTML = '<i class="icon fa-solid fa-plus"></i>Drop Skill 1';
+                    } else {
+                        slot.innerHTML = '<i class="icon fa-solid fa-plus"></i>Drop Skill 2';
+                    }
+                });
+
+                // 3. Hide feedback message (was 4)
+                feedbackMessage.style.display = 'none';
+                feedbackMessage.className = '';
+                feedbackMessage.innerHTML = '';
+                
+                // 4. Make all skills visible and draggable again (was 5)
+                skills.forEach(skill => {
+                    skill.style.display = 'flex'; // Use flex as it's a flex container
+                    skill.draggable = true;
+                });
+                
+                // 5. Ensure main game is visible and modals are hidden (was 6)
+                mainElement.style.display = 'block';
+                introScreen.classList.add('hidden');
+                nextStepsScreen.classList.add('hidden');
+                instructionsModal.classList.add('hidden'); // Also hide instructions
+            }
+
+            /**
+             * Checks the combination of skills in the slots and provides feedback
+             */
+            function checkCombination() {
+                const s1 = slotState.slot1;
+                const s2 = slotState.slot2;
+
+                // Only check if both slots are filled
+                if (s1 && s2) {
+                    let techSkill, humanSkill;
+                    
+                    // Case 1: Correct combination (Tech + Human)
+                    if (s1.type === 'tech' && s2.type === 'human') {
+                        techSkill = s1.skill;
+                        humanSkill = s2.skill;
+                    } 
+                    // Case 2: Correct combination (Human + Tech)
+                    else if (s1.type === 'human' && s2.type === 'tech') {
+                        techSkill = s2.skill;
+                        humanSkill = s1.skill;
+                    } 
+                    // Case 3: Incorrect combination (Tech + Tech or Human + Human)
+                    else {
+                        showFeedback('fail');
+                        return; // Exit the function
+                    }
+
+                    // --- At this point, we know it's a successful combination ---
+                    // Now, check for the special unique pairings
+                    
+                    if (techSkill === 'Coding' && humanSkill === 'English') {
+                        showFeedback('unique_coding_english', techSkill, humanSkill);
+                    } 
+                    // UPDATED Opera to Media
+                    else if (techSkill === 'Physics' && humanSkill === 'Media') {
+                        showFeedback('unique_opera_physics', techSkill, humanSkill); // Function name is kept, but text is changed
+                    } 
+                    else {
+                        // It's a generic, but still correct, combination
+                        showFeedback('success', techSkill, humanSkill);
+                    }
+                }
+            }
+
+            /**
+             * Displays the feedback message
+             * @param {string} type - 'success', 'fail', 'unique_coding_english', etc.
+             * @param {string} [skill1] - The name of the tech skill
+             * @param {string} [skill2] - The name of the human-centric skill
+             */
+            function showFeedback(type, skill1, skill2) {
+                
+                // This is the HTML for the continue button we'll add to success messages
+                const continueButtonHTML = `
+                    <button id="continue-button" class="modal-button">
+                        <i class="icon fa-solid fa-arrow-right"></i>
+                        <span>Continue</span>
+                    </button>
+                `;
+                
+                // NEW: This is the HTML for the try again button for fail messages
+                const tryAgainButtonHTML = `
+                    <button id="try-again-button" class="modal-button">
+                        <i class="icon fa-solid fa-arrows-rotate"></i>
+                        <span>Try Again</span>
+                    </button>
+                `;
+                
+                let feedbackHTML = '';
+
+                switch(type) {
+                    case 'fail':
+                        feedbackMessage.className = 'fail';
+                        feedbackHTML = `
+                            <i class="icon fa-solid fa-times-circle"></i>
+                            <span>This is a strong, specialized path! But as the video warns, a 'fixed thing in a fixed way on a fixed pathway' can lead you into an 'alley' where you have 'no way out.' A 'Master Learner' stays adaptable. Try combining this with a skill from the <em>other</em> category to build a broader perspective.</span>
+                            ${tryAgainButtonHTML}
+                        `;
+                        break;
+                    
+                    case 'unique_coding_english':
+                        feedbackMessage.className = 'success';
+                        feedbackHTML = `
+                            <i class="icon fa-solid fa-star"></i>
+                            <span><strong>English + Coding!</strong> This is a perfect example of one of the "hottest" graduates. You have the broad perspective and communication skills of a humanities major *and* the technical ability to build. You're prepared to be highly adaptive and in-demand.</span>
+                            ${continueButtonHTML}
+                        `;
+                        // Populate congrats message for the next screen
+                        congratsMessage.innerHTML = `You successfully combined <strong>${skill1}</strong> and <strong>${skill2}</strong>. That's the "Master Learner" mindset in action!`;
+                        break;
+                        
+                    // UPDATED Opera to Media
+                    case 'unique_opera_physics':
+                        feedbackMessage.className = 'success';
+                        feedbackHTML = `
+                            <i class="icon fa-solid fa-star"></i>
+                            <span><strong>Physics + Media!</strong> This combination is a fantastic example. It blends the hard science of reality (Physics) with the art of communicating it (Media). This mindset makes you a true 'Master Learner,' capable of adapting to anything.</span>
+                            ${continueButtonHTML}
+                        `;
+                        // Populate congrats message for the next screen
+                        congratsMessage.innerHTML = `You successfully combined <strong>${skill1}</strong> and <strong>${skill2}</strong>. That's the "Master Learner" mindset in action!`;
+                        break;
+                        
+                    case 'success':
+                    default:
+                        feedbackMessage.className = 'success';
+                        feedbackHTML = `
+                            <i class="icon fa-solid fa-check-circle"></i>
+                            <span><strong>A Master Learner Combination!</strong> Combining an analytical skill like <strong>${skill1}</strong> with a human-centric skill like <strong>${skill2}</strong> makes you highly adaptive and valuable. This is the mindset that builds a future-proof career!</span>
+                            ${continueButtonHTML}
+                        `;
+                        // Populate congrats message for the next screen
+                        congratsMessage.innerHTML = `You successfully combined <strong>${skill1}</strong> and <strong>${skill2}</strong>. That's the "Master Learner" mindset in action!`;
+                        break;
+                }
+
+                feedbackMessage.innerHTML = feedbackHTML;
+                feedbackMessage.style.display = 'block';
+                
+                // NO MORE TIMEOUT. The user must click the button.
+            }
+
+
+            // --- DRAG AND DROP EVENT HANDLERS ---
+
+            // For Draggable Skills
+            skills.forEach(skill => {
+                skill.addEventListener('dragstart', (e) => {
+                    // Find the actual skill element, as user might click icon
+                    draggedItem = e.target.closest('.skill');
+                    
+                    e.dataTransfer.setData('text/plain', draggedItem.dataset.skill);
+                    e.dataTransfer.setData('data-type', draggedItem.dataset.type);
+                    // Transfer the inner HTML to render in the slot
+                    e.dataTransfer.setData('text/html', draggedItem.innerHTML);
+                    
+                    setTimeout(() => draggedItem.classList.add('dragging'), 0);
+                });
+
+                skill.addEventListener('dragend', (e) => {
+                    if (draggedItem) {
+                        draggedItem.classList.remove('dragging');
+                        draggedItem = null;
+                    }
+                });
+            });
+
+            // For Drop Zone Slots
+            slots.forEach(slot => {
+                slot.addEventListener('dragover', (e) => {
+                    e.preventDefault(); // Necessary to allow a drop
+                    e.target.closest('.slot').classList.add('over');
+                });
+
+                slot.addEventListener('dragleave', (e) => {
+                    e.target.closest('.slot').classList.remove('over');
+                });
+
+                slot.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const targetSlot = e.target.closest('.slot');
+                    targetSlot.classList.remove('over');
+
+                    const skillName = e.dataTransfer.getData('text/plain');
+                    const skillType = e.dataTransfer.getData('data-type');
+                    const skillHTML = e.dataTransfer.getData('text/html');
+                    
+                    // Find the original dragged item
+                    const originalDraggedItem = document.querySelector(`.skill[data-skill="${skillName}"]`);
+                    
+                    // Check if this slot is already filled
+                    if (slotState[targetSlot.id] !== null) {
+                        // Find the original skill and make it visible again
+                        const oldSkillName = slotState[targetSlot.id].skill;
+                        const oldSkillEl = document.querySelector(`.skill[data-skill="${oldSkillName}"]`);
+                        if(oldSkillEl) oldSkillEl.style.display = 'flex';
+                    }
+                    
+                    // Update UI
+                    targetSlot.innerHTML = skillHTML; // Use the HTML content for icon
+                    targetSlot.classList.add('filled');
+                    
+                    // Remove old type classes and add new one
+                    targetSlot.classList.remove('filled-tech', 'filled-human');
+                    if(skillType === 'tech') {
+                        targetSlot.classList.add('filled-tech');
+                    } else {
+                        targetSlot.classList.add('filled-human');
+                    }
+
+
+                    // Update State
+                    slotState[targetSlot.id] = { skill: skillName, type: skillType };
+
+                    // Hide the dragged item from its original list
+                    if (originalDraggedItem) {
+                        originalDraggedItem.style.display = 'none';
+                    }
+
+                    // Check for a complete combination
+                    checkCombination();
+                });
+            });
+
+            // --- EVENT LISTENERS ---
+            
+            // Start Button
+            startGameButton.addEventListener('click', () => {
+                initializeGame(); // This will show main and hide intro
+            });
+            
+            // New Instructions Button Listeners
+            instructionsButton.addEventListener('click', () => {
+                instructionsModal.classList.remove('hidden');
+            });
+            
+            closeInstructionsButton.addEventListener('click', () => {
+                instructionsModal.classList.add('hidden');
+            });
+            
+            // Play Again Button
+            playAgainButton.addEventListener('click', () => {
+                initializeGame(); // This will show main and hide next steps
+            }); // <-- *** FIX: Added closing parenthesis and curly bracket ***
+                
+            // *** FIX: Moved this listener to be outside the playAgainButton listener ***
+            // We use event delegation on the parent container
+            feedbackMessage.addEventListener('click', (e) => {
+                // Check if the clicked element or its parent is the continue button
+                const continueButton = e.target.closest('#continue-button');
+                if (continueButton) {
+                    mainElement.style.display = 'none';
+                    nextStepsScreen.classList.remove('hidden');
+                }
+                
+                // NEW: Check if the clicked element or its parent is the try again button
+                const tryAgainButton = e.target.closest('#try-again-button');
+                if (tryAgainButton) {
+                    initializeGame(); // Just reset the board
+                }
+            });
+
+            // --- INITIALIZE ---
+            // Don't call initializeGame() here, let the intro screen be the default view.
+            // The intro screen is visible by default, and main is hidden.
+            
+            
+            // CSS override styles for slots based on dropped type
+            const styleSheet = document.createElement("style");
+            styleSheet.innerText = `
+                .slot.filled-tech { background-color: var(--tech-color); border-color: var(--tech-color); color: var(--bg-dark); }
+                .slot.filled-tech .icon { color: var(--bg-dark); }
+                .slot.filled-human { background-color: var(--human-color); border-color: var(--human-color); color: #ffffff; }
+                .slot.filled-human .icon { color: #ffffff; }
+            `;
+            document.head.appendChild(styleSheet);
+
+
+        });
+    </script>
+</body>
+</html>
+
+
+
+
